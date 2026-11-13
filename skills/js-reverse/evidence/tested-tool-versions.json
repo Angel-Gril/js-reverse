@@ -1,0 +1,10 @@
+{
+  "schema": "js-reverse/tested-tool-versions",
+  "note": "Versions observed on the build host. Optional tools are not required for the offline tests.",
+  "python": "3.14.10",
+  "node": "24.22.2",
+  "pytest": "installed",
+  "pyyaml": "installed",
+  "browser": "not found on PATH during the build",
+  "playwright": "not verified"
+}

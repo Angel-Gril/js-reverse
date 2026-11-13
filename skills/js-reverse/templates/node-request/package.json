@@ -1,0 +1,9 @@
+{
+  "name": "js-reverse-node-request",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node main.js",
+    "test": "node test.js"
+  }
+}

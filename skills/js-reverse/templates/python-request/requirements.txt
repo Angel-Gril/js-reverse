@@ -1,0 +1,4 @@
+# Standard library only for the default path.
+# Install only if you replace the adapter with requests/pycryptodome:
+# requests>=2.31
+# pycryptodome>=3.20

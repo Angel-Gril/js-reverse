@@ -1,0 +1,131 @@
+{
+  "schema": "js-reverse/capability-matrix",
+  "version": 1,
+  "purpose": "One machine-readable row per capability this skill claims: how strong the claim is, whether the route was measured, where the evidence lives, and what the claim does not cover.",
+  "status_labels": {
+    "ok": "The documented route was carried out and the result is recorded.",
+    "partial": "Part of the route was measured; a decisive step was not.",
+    "blocked": "No footing here; do not read as impossible."
+  },
+  "strength_labels": {
+    "observed": "A command was run and its output exists behind the claim.",
+    "inferred": "Follows from a documented mechanism or a neighbouring measurement.",
+    "unverified": "Assumed or reported elsewhere, not reproduced here.",
+    "unknown": "Nothing here covers it; missing evidence, never a negative result."
+  },
+  "scope_statement": "All script rows were exercised against synthetic fixtures in this repository. No live target was used. Methodology rows are documented from public material and are inferred, not measured on a site.",
+  "capabilities": [
+    {
+      "capability": "script-triage",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/js_triage.py", "tests/unit/test_js_triage.py"],
+      "limits": "Signals are heuristics. A hit is a candidate, not a verdict; the script does not execute the target."
+    },
+    {
+      "capability": "value-classification",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/crypto_id.py", "tests/unit/test_crypto_id.py"],
+      "limits": "Shape and standard-hash probes only. A match on one sample is not proof; a second input is required."
+    },
+    {
+      "capability": "request-diff",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/request_audit.py", "tests/unit/test_request_audit.py"],
+      "limits": "The script compares JSON-shaped captures; it does not prove what was sent on the wire."
+    },
+    {
+      "capability": "token-inspection",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/token_inspect.py", "tests/unit/test_token_inspect.py"],
+      "limits": "Reports envelope and variability; does not decrypt or verify the token."
+    },
+    {
+      "capability": "environment-diff",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/envdiff.py", "tests/unit/test_envdiff.py"],
+      "limits": "A difference is a candidate. Only an SDK read justifies a patch."
+    },
+    {
+      "capability": "baseline",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/baseline.py", "tests/unit/test_baseline.py"],
+      "limits": "Hashes files; does not detect a server-policy change with the same SDK hash."
+    },
+    {
+      "capability": "bounded-fold",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/fold.py", "tests/unit/test_fold.py"],
+      "limits": "Summarises; a cap is a floor and is reported as one."
+    },
+    {
+      "capability": "hook-generation",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/hookgen.py", "tests/cli/test_cli_surface.py"],
+      "limits": "Generated hooks are observation tools, not a semantic patch; they can change a fingerprint."
+    },
+    {
+      "capability": "obfuscation-scan",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/deob_scan.py", "tests/unit/test_deob_scan.py"],
+      "limits": "Detector only. It does not rewrite or prove equivalence."
+    },
+    {
+      "capability": "leak-scan",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/scan_leaks.py", "tests/unit/test_scan_leaks.py"],
+      "limits": "Heuristic only; placeholders, example hosts, and RFC 5737 ranges are exempt. A finding is a prompt for a human look."
+    },
+    {
+      "capability": "jsvmp-loader-decode",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/jsvmp_loader_decode.py", "tests/unit/test_jsvmp_loader_decode.py"],
+      "limits": "Decodes the common base64/varint/ZigZag chain only. It does not prove the integers are opcodes or recover semantics."
+    },
+    {
+      "capability": "jsc-header",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/jsc_header.py", "tests/unit/test_jsc_header.py"],
+      "limits": "Parses both known cached-data header layouts. The snapshot layout was measured on a Node-generated fixture; the classic layout is exercised with a synthetic header. It does not disassemble or decompile; a version match is not proof that the embedder build flags match."
+    },
+    {
+      "capability": "host-probe",
+      "status": "ok",
+      "route_measured": true,
+      "strength": "observed",
+      "evidence": ["scripts/doctor.py", "scripts/capabilities.py"],
+      "limits": "Reports this host only; optional package checks are best-effort."
+    },
+    {
+      "capability": "live-target-reproduction",
+      "status": "blocked",
+      "route_measured": false,
+      "strength": "unknown",
+      "evidence": [],
+      "limits": "No live target was used. Do not cite this skill as having reproduced a site's signature."
+    }
+  ]
+}

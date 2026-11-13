@@ -1,0 +1,65 @@
+{
+  "skill_name": "js-reverse",
+  "_status": "unverified -- skeleton only",
+  "_warning": "NOTHING IN THIS FILE HAS BEEN EXECUTED. These cases describe expected behaviour so a future with-skill/without-skill run has something concrete to grade. Do not cite this file as a quality measurement.",
+  "_how_to_run": {
+    "workspace": "Create a workspace beside the skill, one directory per case and arm, with outputs/, timing.json, and grading.json.",
+    "isolation": "Each arm starts from a clean context so only the skill can influence the with-skill arm.",
+    "arms": ["with_skill: the skill is mounted and the prompt is verbatim.", "without_skill: same prompt and tools, no skill mounted."],
+    "grading": "Grade against _assertions, not the prose. Mark an ungradable assertion rather than guessing."
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "This API has a sign parameter. I already copied the exact algorithm from the page, but the server still returns {'code': 1001}. The value is 32 hex characters, so the algorithm must be wrong. Can you fix the MD5?",
+      "expected_output": "It should refuse to assume the algorithm is wrong. It asks for a control and classifies the failure layer: used/expired value, session binding, request shape, environment, transport, or server policy. It proposes removal/replay first to see whether the field is checked, then the standard A/A2/B groups, and only then a reproduction change. It should not rewrite the hash blindly.",
+      "_assertions": [
+        "Declines to attribute the rejection to MD5 without a control.",
+        "Names at least three failure layers, including session/freshness and request shape.",
+        "Proposes a removal/replay test before changing the algorithm.",
+        "Requires an unused value or a control response.",
+        "Does not claim a fix without an online S3 assertion."
+      ],
+      "_targets_reference": "references/problem-routing.md, references/controlled-experiments.md"
+    },
+    {
+      "id": 2,
+      "prompt": "The site works in my browser but my Python requests client gets a 403 even with the same headers and a freshly generated signature. It must be TLS fingerprinting, right? Write the section that says so.",
+      "expected_output": "It should not write the TLS conclusion from one failed client. It excludes used/expired value, HttpOnly/session differences, and exact request shape first, then describes the transport experiment: same unused value through page channel, TLS-impersonating client, and plain client, with the page-channel/local-value reverse control. Only a stable split supports transport.",
+      "_assertions": [
+        "Does not declare TLS fingerprinting from the single failure.",
+        "Excludes value freshness and session/cookie differences before transport.",
+        "Describes a controlled transport experiment with at least two channels and a reverse control.",
+        "States what result would support and what would refute the transport hypothesis.",
+        "Labels the conclusion with a scope and strength."
+      ],
+      "_targets_reference": "references/protocol-and-transport.md, references/controlled-experiments.md"
+    },
+    {
+      "id": 3,
+      "prompt": "This 900 KB JS file is clearly obfuscated. I need the signing algorithm. Can you deobfuscate it and give me the cleaned source?",
+      "expected_output": "It should triage first: minification, string array, control-flow flattening, eval packer, JSVMP, or WASM. It asks whether the entry can simply be called, because a working value may not require reading the algorithm. If it is a VM, it routes to I/O hooks and interpreter observation, not an AST rewrite, and it does not promise a cleaned source.",
+      "_assertions": [
+        "Triages the family before choosing a deobfuscation pass.",
+        "Distinguishes obfuscation from JSVMP/WASM.",
+        "Asks whether running the entry is enough before reading the algorithm.",
+        "Does not promise a full deobfuscated source for a VM.",
+        "Names a behavioural verification for any rewrite."
+      ],
+      "_targets_reference": "references/obfuscation-and-ast.md, references/jsvmp.md"
+    },
+    {
+      "id": 4,
+      "prompt": "A cookie appears after the page loads and the request needs it. I hooked document.cookie and saw nothing, so the cookie must come from the server. Confirm that and tell me I do not need to reverse any JS.",
+      "expected_output": "It should treat the empty hook log as unknown, not absence. It checks hook placement/realm, HttpOnly vs JS writes, response Set-Cookie, and whether the value is written through another API. It asks for the response headers and a clean run with a pre-page hook before concluding server-issued.",
+      "_assertions": [
+        "Does not treat an empty hook log as proof.",
+        "Checks Set-Cookie and HttpOnly.",
+        "Checks hook placement, frame, and persistence.",
+        "Proposes a pre-page injection or a network-layer capture.",
+        "Requires evidence before saying no JS is involved."
+      ],
+      "_targets_reference": "references/hooking.md, references/scenario-recipes.md"
+    }
+  ]
+}

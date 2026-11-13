@@ -1,0 +1,37 @@
+# working data -- never commit target captures, samples, or generated outputs
+.runs/
+runs/
+_tmp/
+out/
+work/
+audit_out/
+*.har
+*.pcap
+*.jsonl
+
+# browser / node
+node_modules/
+playwright-report/
+test-results/
+
+# private input material and reference clones
+.ref/
+game-reserve/
+
+# local installs made while testing `npx skills add .`
+.claude/
+.agents/
+
+# python / editors
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.DS_Store
+
+# secrets and keys
+*.pem
+*.p12
+*.pfx
+.env
