@@ -7,6 +7,8 @@ usable after the next SDK release.
 It is a skill, not a tutorial: a short decision-oriented `skills/js-reverse/SKILL.md`, references
 loaded only when a step needs them, and parameterised scripts that run on a bare Python 3.10+.
 
+Proudly supported by the [LINUX DO](https://linux.do) community.
+
 ## How an agent is expected to use it
 
 `skills/js-reverse/SKILL.md` is a procedure with gates, not background reading. The observed failure

@@ -6,6 +6,8 @@
 它是 skill，不是教程：一份短小的 `skills/js-reverse/SKILL.md`、按需加载的 references，以及可直接
 运行在 Python 3.10+ 上的参数化脚本。
 
+Proudly supported by the [LINUX DO](https://linux.do) community.
+
 ## 入口
 
 `skills/js-reverse/SKILL.md` 是一套带门禁的流程。先看五条操作规则（O1–O5）、症状索引、五道门禁
