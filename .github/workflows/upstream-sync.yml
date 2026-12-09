@@ -1,0 +1,109 @@
+name: Sync from upstream (git.42x.shop)
+
+on:
+  schedule:
+    - cron: '29 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPOSITORY: https://git.42x.shop/tl0/js-reverse-backup.git
+  UPSTREAM_BRANCH: main
+
+jobs:
+  sync:
+    name: Sync upstream changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and merge upstream
+        id: sync
+        env:
+          GITEA_USERNAME: ${{ secrets.GITEA_USERNAME }}
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${GITEA_USERNAME}" || -z "${GITEA_TOKEN}" ]]; then
+            echo "::error::Missing GITEA_USERNAME or GITEA_TOKEN repository secret."
+            exit 1
+          fi
+
+          auth_b64="$(printf '%s:%s' "${GITEA_USERNAME}" "${GITEA_TOKEN}" | base64 -w 0)"
+          echo "::add-mask::${auth_b64}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote remove upstream 2>/dev/null || true
+          git remote add upstream "${UPSTREAM_REPOSITORY}"
+          git -c "http.https://git.42x.shop/.extraheader=AUTHORIZATION: Basic ${auth_b64}" \
+            fetch --prune --tags upstream "${UPSTREAM_BRANCH}"
+
+          upstream_ref="upstream/${UPSTREAM_BRANCH}"
+          upstream_sha="$(git rev-parse "${upstream_ref}")"
+          echo "Upstream ${UPSTREAM_BRANCH} HEAD: ${upstream_sha}"
+
+          if git merge-base --is-ancestor "${upstream_ref}" HEAD; then
+            echo "Already up to date with upstream."
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            merge_args=(--no-commit --no-ff -X theirs)
+            if ! git merge-base "${upstream_ref}" HEAD >/dev/null 2>&1; then
+              echo "No common ancestor found; merging with --allow-unrelated-histories."
+              merge_args+=(--allow-unrelated-histories)
+            fi
+
+            if ! git merge "${merge_args[@]}" "${upstream_ref}"; then
+              while IFS= read -r path; do
+                [[ -z "${path}" ]] && continue
+                if [[ "${path}" == .github/workflows/* ]]; then
+                  continue
+                fi
+                if git cat-file -e "${upstream_ref}:${path}" 2>/dev/null; then
+                  git checkout "${upstream_ref}" -- "${path}"
+                else
+                  git rm -rf --ignore-unmatch -- "${path}"
+                fi
+              done < <(git diff --name-only --diff-filter=U)
+            fi
+
+            # Preserve local .github/workflows/ so GITHUB_TOKEN can push and upstream-sync.yml stays intact
+            git reset HEAD -- .github/workflows/ >/dev/null 2>&1 || true
+            git rm -rf --ignore-unmatch -- .github/workflows/ >/dev/null 2>&1 || true
+            if git rev-parse --verify HEAD:.github/workflows >/dev/null 2>&1; then
+              git checkout HEAD -- .github/workflows/
+            fi
+
+            git commit --no-edit -m "chore(sync): merge upstream ${UPSTREAM_BRANCH} (${upstream_sha:0:7})"
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+            echo "upstream_sha=${upstream_sha}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Push synced branch
+        if: steps.sync.outputs.changed == 'true'
+        run: git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Sync new tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_tags="$(git ls-remote --tags origin | awk '!/\^\{\}$/ { sub("^refs/tags/", "", $2); print $2 }' || true)"
+          while IFS= read -r tag; do
+            [[ -z "${tag}" ]] && continue
+            if ! grep -Fxq "${tag}" <<<"${remote_tags}"; then
+              echo "Pushing new tag: ${tag}"
+              git push origin "refs/tags/${tag}" || echo "::warning::Skipped tag ${tag} (push rejected)"
+            fi
+          done < <(git tag -l)
